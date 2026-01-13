@@ -1,0 +1,1672 @@
+<!doctype html>
+<html lang="pt-BR" class="h-full">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Otimização de PC — Toolkit Brutal (com cuidado)</title>
+  <meta name="description" content="Gere scripts .BAT, .REG e PowerShell para otimização de Windows com opções selecionáveis, avisos e desfazer." />
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <style>
+    :root { color-scheme: light; }
+    .dark { color-scheme: dark; }
+    .codeblock {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 12.5px;
+      line-height: 1.55;
+      white-space: pre;
+      overflow: auto;
+      tab-size: 2;
+    }
+    .glass {
+      background: color-mix(in oklab, canvas, transparent 12%);
+      backdrop-filter: blur(8px);
+    }
+    .shadow-soft {
+      box-shadow: 0 10px 30px rgba(0,0,0,.10);
+    }
+    .dark .shadow-soft {
+      box-shadow: 0 10px 30px rgba(0,0,0,.40);
+    }
+    .btn {
+      @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition;
+    }
+    .btn-primary {
+      @apply bg-slate-900 text-white hover:bg-slate-800 active:bg-slate-950;
+    }
+    .dark .btn-primary { @apply bg-white text-slate-950 hover:bg-slate-200 active:bg-slate-300; }
+    .btn-ghost { @apply hover:bg-slate-100 active:bg-slate-200; }
+    .dark .btn-ghost { @apply hover:bg-white/10 active:bg-white/15; }
+    .badge { @apply inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold; }
+    .kbd { @apply rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 font-mono text-xs; }
+    .dark .kbd { @apply border-white/10 bg-white/5; }
+    .focus-ring { @apply focus:outline-none focus:ring-2 focus:ring-sky-400 focus:ring-offset-2 focus:ring-offset-white; }
+    .dark .focus-ring { @apply focus:ring-offset-slate-950; }
+  </style>
+</head>
+<body class="h-full bg-gradient-to-b from-slate-50 to-white text-slate-900 dark:from-slate-950 dark:to-slate-950 dark:text-slate-100">
+  <div class="min-h-full">
+    <header class="sticky top-0 z-40 border-b border-slate-200/70 bg-white/70 glass dark:border-white/10 dark:bg-slate-950/60">
+      <div class="mx-auto max-w-7xl px-4 py-3 sm:px-6">
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="grid h-10 w-10 place-items-center rounded-2xl bg-slate-900 text-white dark:bg-white dark:text-slate-950">
+              <span class="font-black tracking-tight">B</span>
+            </div>
+            <div class="leading-tight">
+              <div class="text-sm font-semibold tracking-tight">Toolkit Brutal de Otimização</div>
+              <div class="text-xs text-slate-500 dark:text-slate-400">Windows 10/11 • Scripts .BAT • Tweaks .REG • PowerShell</div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button id="btnHelp" class="btn btn-ghost focus-ring" type="button" title="Atalhos">
+              <span class="text-base">?</span>
+              <span class="hidden sm:inline">Ajuda</span>
+            </button>
+            <button id="btnReset" class="btn btn-ghost focus-ring" type="button" title="Limpar seleção">
+              <span class="text-base">↺</span>
+              <span class="hidden sm:inline">Limpar</span>
+            </button>
+            <button id="btnTheme" class="btn btn-primary focus-ring" type="button" title="Alternar tema">
+              <span id="themeIcon" aria-hidden="true">☾</span>
+              <span class="hidden sm:inline">Tema</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+      <section class="grid gap-6 lg:grid-cols-12">
+        <div class="lg:col-span-8">
+          <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-soft dark:border-white/10 dark:bg-slate-900/40">
+            <div class="flex flex-wrap items-start justify-between gap-4">
+              <div>
+                <h1 class="text-2xl font-black tracking-tight sm:text-3xl">Otimização de PC “brutal” — do jeito certo</h1>
+                <p class="mt-2 text-sm text-slate-600 dark:text-slate-300">
+                  Selecione os tweaks e gere um pacote de scripts para executar com <span class="font-semibold">Admin</span>. Inclui
+                  <span class="font-semibold">.BAT</span>, <span class="font-semibold">.REG</span> e <span class="font-semibold">PowerShell</span> com opção de <span class="font-semibold">desfazer</span>.
+                </p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <span class="badge bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-200">Conservador</span>
+                <span class="badge bg-amber-100 text-amber-900 dark:bg-amber-500/15 dark:text-amber-200">Agressivo</span>
+                <span class="badge bg-rose-100 text-rose-900 dark:bg-rose-500/15 dark:text-rose-200">Experimental</span>
+              </div>
+            </div>
+
+            <div class="mt-5 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950 dark:border-amber-500/20 dark:bg-amber-500/10 dark:text-amber-100">
+              <div class="flex items-start gap-3">
+                <div class="mt-0.5">⚠</div>
+                <div>
+                  <div class="font-bold">Aviso importante</div>
+                  <ul class="mt-1 list-disc space-y-1 pl-5">
+                    <li>Crie um <span class="font-semibold">Ponto de Restauração</span> antes de aplicar tweaks.</li>
+                    <li>Evitei recomendações perigosas (ex.: desativar Defender/Firewall). O foco é “brutal” para jogos com <span class="font-semibold">controle, teste A/B e reversão</span>.</li>
+                    <li>Tweaks de “fechar tudo em segundo plano” podem encerrar apps que você usa (OneDrive/Discord/launchers). Use com cuidado.</li>
+                    <li>Você executa por sua conta e risco. Leia cada comando antes de rodar.</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-6 grid gap-3 sm:grid-cols-3">
+              <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-white/10 dark:bg-white/5">
+                <div class="text-xs font-semibold text-slate-500 dark:text-slate-400">Fluxo recomendado</div>
+                <div class="mt-1 text-sm font-semibold">1) Backup → 2) Limpeza → 3) Integridade → 4) Energia</div>
+              </div>
+              <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-white/10 dark:bg-white/5">
+                <div class="text-xs font-semibold text-slate-500 dark:text-slate-400">Atalhos</div>
+                <div class="mt-1 text-sm"><span class="kbd">/</span> buscar • <span class="kbd">G</span> gerar • <span class="kbd">D</span> baixar</div>
+              </div>
+              <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-white/10 dark:bg-white/5">
+                <div class="text-xs font-semibold text-slate-500 dark:text-slate-400">Compatibilidade</div>
+                <div class="mt-1 text-sm">Windows 10/11 • Admin necessário para a maioria</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-6 rounded-3xl border border-slate-200 bg-white p-6 shadow-soft dark:border-white/10 dark:bg-slate-900/40">
+            <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+              <div class="w-full">
+                <label class="text-xs font-semibold text-slate-500 dark:text-slate-400" for="search">Buscar tweaks</label>
+                <div class="mt-2 flex items-center gap-2">
+                  <input id="search" class="w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm shadow-sm focus-ring dark:border-white/10 dark:bg-slate-950/40" placeholder="Ex.: fps, input lag, game mode, overlay, xbox, widgets, temp, DNS, energia, regedit" />
+                  <button id="btnClearSearch" class="btn btn-ghost focus-ring" type="button" title="Limpar busca">✕</button>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2">
+                <div class="rounded-2xl border border-slate-200 bg-slate-50 p-2 dark:border-white/10 dark:bg-white/5">
+                  <div class="flex items-center gap-2">
+                    <label class="text-xs font-semibold text-slate-600 dark:text-slate-300">Nível</label>
+                    <select id="filterLevel" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm focus-ring dark:border-white/10 dark:bg-slate-950/40">
+                      <option value="all">Todos</option>
+                      <option value="conservador">Conservador</option>
+                      <option value="agressivo">Agressivo</option>
+                      <option value="experimental">Experimental</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="rounded-2xl border border-slate-200 bg-slate-50 p-2 dark:border-white/10 dark:bg-white/5">
+                  <div class="flex items-center gap-2">
+                    <label class="text-xs font-semibold text-slate-600 dark:text-slate-300">Tipo</label>
+                    <select id="filterType" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm focus-ring dark:border-white/10 dark:bg-slate-950/40">
+                      <option value="all">Todos</option>
+                      <option value="bat">.BAT</option>
+                      <option value="reg">.REG</option>
+                      <option value="ps">PowerShell</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-6">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="text-sm text-slate-600 dark:text-slate-300">
+                  <span class="font-semibold" id="shownCount">0</span> tweaks exibidos • <span class="font-semibold" id="selectedCount">0</span> selecionados
+                </div>
+                <div class="flex flex-wrap gap-2">
+                  <button id="btnSelectSafe" class="btn btn-ghost focus-ring" type="button" title="Selecionar apenas conservadores">Selecionar conservadores</button>
+                  <button id="btnSelectCommon" class="btn btn-ghost focus-ring" type="button" title="Selecionar pacote comum">Pacote comum</button>
+                  <button id="btnSelectGaming" class="btn btn-ghost focus-ring" type="button" title="Preset focado em jogos (FPS/latência)">Gaming brutal</button>
+                  <button id="btnSelectAll" class="btn btn-ghost focus-ring" type="button" title="Selecionar tudo (não recomendado)">Selecionar tudo</button>
+                </div>
+              </div>
+
+              <div id="tweakList" class="mt-5 grid gap-3 sm:grid-cols-2"></div>
+            </div>
+          </div>
+
+          <div class="mt-6 rounded-3xl border border-slate-200 bg-white p-6 shadow-soft dark:border-white/10 dark:bg-slate-900/40">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="text-lg font-black tracking-tight">Gerador de scripts</h2>
+                <p class="mt-1 text-sm text-slate-600 dark:text-slate-300">Gere os arquivos com base na seleção. Você pode <span class="font-semibold">copiar</span> ou <span class="font-semibold">baixar</span>.</p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button id="btnGenerate" class="btn btn-primary focus-ring" type="button" title="Gerar (G)">Gerar</button>
+                <button id="btnDownload" class="btn btn-ghost focus-ring" type="button" title="Baixar tudo (D)">Baixar</button>
+              </div>
+            </div>
+
+            <div class="mt-5 grid gap-4 lg:grid-cols-3">
+              <div class="rounded-2xl border border-slate-200 p-4 dark:border-white/10">
+                <div class="flex items-center justify-between gap-2">
+                  <div>
+                    <div class="text-sm font-bold">otimizacao.bat</div>
+                    <div class="text-xs text-slate-500 dark:text-slate-400">Executar como Administrador</div>
+                  </div>
+                  <div class="flex gap-2">
+                    <button class="btn btn-ghost focus-ring" type="button" data-copy="bat">Copiar</button>
+                    <button class="btn btn-ghost focus-ring" type="button" data-download="bat">Baixar</button>
+                  </div>
+                </div>
+                <pre id="outBat" class="codeblock mt-3 rounded-xl bg-slate-950 p-3 text-slate-100"></pre>
+              </div>
+
+              <div class="rounded-2xl border border-slate-200 p-4 dark:border-white/10">
+                <div class="flex items-center justify-between gap-2">
+                  <div>
+                    <div class="text-sm font-bold">tweaks.reg</div>
+                    <div class="text-xs text-slate-500 dark:text-slate-400">Importar (duplo clique) ou regedit</div>
+                  </div>
+                  <div class="flex gap-2">
+                    <button class="btn btn-ghost focus-ring" type="button" data-copy="reg">Copiar</button>
+                    <button class="btn btn-ghost focus-ring" type="button" data-download="reg">Baixar</button>
+                  </div>
+                </div>
+                <pre id="outReg" class="codeblock mt-3 rounded-xl bg-slate-950 p-3 text-slate-100"></pre>
+              </div>
+
+              <div class="rounded-2xl border border-slate-200 p-4 dark:border-white/10">
+                <div class="flex items-center justify-between gap-2">
+                  <div>
+                    <div class="text-sm font-bold">otimizacao.ps1</div>
+                    <div class="text-xs text-slate-500 dark:text-slate-400">Opcional (mais controle/saída)</div>
+                  </div>
+                  <div class="flex gap-2">
+                    <button class="btn btn-ghost focus-ring" type="button" data-copy="ps">Copiar</button>
+                    <button class="btn btn-ghost focus-ring" type="button" data-download="ps">Baixar</button>
+                  </div>
+                </div>
+                <pre id="outPs" class="codeblock mt-3 rounded-xl bg-slate-950 p-3 text-slate-100"></pre>
+              </div>
+            </div>
+
+            <div class="mt-4 rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700 dark:border-white/10 dark:bg-white/5 dark:text-slate-200">
+              <div class="font-semibold">Como usar (seguro e rápido)</div>
+              <ol class="mt-2 list-decimal space-y-1 pl-5">
+                <li>Gere e baixe os arquivos (recomendado salvar em uma pasta simples, ex.: <span class="font-semibold">Área de Trabalho</span>).</li>
+                <li>Abra o <span class="font-semibold">PowerShell (Admin)</span> e crie um ponto de restauração (script PowerShell inclui isso).</li>
+                <li>Execute o <span class="font-semibold">otimizacao.bat</span> (ele tenta pedir UAC automaticamente). Se não abrir: botão direito → <span class="font-semibold">Executar como administrador</span>.</li>
+                <li>Se o Windows/SmartScreen bloquear por ser arquivo baixado: Propriedades → <span class="font-semibold">Desbloquear</span> → Aplicar.</li>
+                <li>Importe o <span class="font-semibold">tweaks.reg</span> (se você selecionou tweaks de Registro).</li>
+                <li>Reinicie o PC.</li>
+              </ol>
+            </div>
+          </div>
+
+          <div class="mt-6 grid gap-6 lg:grid-cols-2">
+            <section class="rounded-3xl border border-slate-200 bg-white p-6 shadow-soft dark:border-white/10 dark:bg-slate-900/40">
+              <h2 class="text-lg font-black tracking-tight">Desfazer / Voltar ao padrão</h2>
+              <p class="mt-1 text-sm text-slate-600 dark:text-slate-300">Também geramos scripts de reversão para o que for possível.</p>
+              <div class="mt-4 grid gap-3">
+                <div class="rounded-2xl border border-slate-200 p-4 dark:border-white/10">
+                  <div class="flex items-center justify-between gap-2">
+                    <div>
+                      <div class="text-sm font-bold">desfazer.bat</div>
+                      <div class="text-xs text-slate-500 dark:text-slate-400">Tenta reverter mudanças do BAT</div>
+                    </div>
+                    <button class="btn btn-ghost focus-ring" type="button" data-download="undoBat">Baixar</button>
+                  </div>
+                  <pre id="outUndoBat" class="codeblock mt-3 rounded-xl bg-slate-950 p-3 text-slate-100"></pre>
+                </div>
+                <div class="rounded-2xl border border-slate-200 p-4 dark:border-white/10">
+                  <div class="flex items-center justify-between gap-2">
+                    <div>
+                      <div class="text-sm font-bold">desfazer.reg</div>
+                      <div class="text-xs text-slate-500 dark:text-slate-400">Reverte tweaks de Registro selecionados</div>
+                    </div>
+                    <button class="btn btn-ghost focus-ring" type="button" data-download="undoReg">Baixar</button>
+                  </div>
+                  <pre id="outUndoReg" class="codeblock mt-3 rounded-xl bg-slate-950 p-3 text-slate-100"></pre>
+                </div>
+              </div>
+            </section>
+
+            <section class="rounded-3xl border border-slate-200 bg-white p-6 shadow-soft dark:border-white/10 dark:bg-slate-900/40">
+              <h2 class="text-lg font-black tracking-tight">Diagnóstico rápido (não destrutivo)</h2>
+              <p class="mt-1 text-sm text-slate-600 dark:text-slate-300">Checklist e comandos úteis para entender gargalos.</p>
+
+              <div class="mt-4 space-y-3 text-sm">
+                <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-white/10 dark:bg-white/5">
+                  <div class="font-semibold">Checklist</div>
+                  <ul class="mt-2 list-disc space-y-1 pl-5 text-slate-700 dark:text-slate-200">
+                    <li>Verifique temperatura (CPU/GPU) e poeira — travamento/lag costuma ser térmico.</li>
+                    <li>SSD com pouco espaço livre piora desempenho (mire 15–20% livre).</li>
+                    <li>Drivers de GPU/chipset atualizados (sempre de fontes oficiais).</li>
+                    <li>Inicialização: desative apenas o que você reconhece.</li>
+                    <li>Se o Windows está corrompido: rode DISM + SFC.</li>
+                  </ul>
+                </div>
+
+                <div class="rounded-2xl border border-slate-200 p-4 dark:border-white/10">
+                  <div class="flex items-center justify-between gap-2">
+                    <div>
+                      <div class="font-semibold">Comandos úteis (copiar/colar)</div>
+                      <div class="text-xs text-slate-500 dark:text-slate-400">Alguns exigem Admin</div>
+                    </div>
+                    <button id="btnCopyDiag" class="btn btn-ghost focus-ring" type="button">Copiar</button>
+                  </div>
+                  <pre id="diag" class="codeblock mt-3 rounded-xl bg-slate-950 p-3 text-slate-100"># Integridade do Windows
+DISM /Online /Cleanup-Image /RestoreHealth
+sfc /scannow
+
+# Ver processos pesados
+taskmgr
+
+# Startup (Windows)
+msconfig
+
+# Energia (Painel clássico)
+powercfg.cpl
+
+# Rede
+ipconfig /all
+ping 1.1.1.1 -n 20
+tracert 1.1.1.1
+netsh interface tcp show global
+
+# GPU/DirectX
+dxdiag
+
+# Energia
+powercfg /L
+powercfg /GETACTIVESCHEME
+</pre>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <section class="mt-6 rounded-3xl border border-slate-200 bg-white p-6 shadow-soft dark:border-white/10 dark:bg-slate-900/40">
+            <h2 class="text-lg font-black tracking-tight">FAQ rápido</h2>
+            <div class="mt-4 grid gap-3 sm:grid-cols-2">
+              <details class="rounded-2xl border border-slate-200 p-4 dark:border-white/10">
+                <summary class="cursor-pointer text-sm font-semibold">Isso vai deixar meu PC “voando”?</summary>
+                <p class="mt-2 text-sm text-slate-600 dark:text-slate-300">Ajuda quando há lixo, integridade ruim, energia mal configurada e muitos programas iniciando. Mas não faz milagre se o gargalo é hardware (ex.: HDD, pouca RAM, CPU fraca).</p>
+              </details>
+              <details class="rounded-2xl border border-slate-200 p-4 dark:border-white/10">
+                <summary class="cursor-pointer text-sm font-semibold">Por que não tem tweak de desativar Defender?</summary>
+                <p class="mt-2 text-sm text-slate-600 dark:text-slate-300">Porque é arriscado e geralmente piora sua segurança por ganho mínimo. O foco aqui é desempenho com segurança e reversão.</p>
+              </details>
+              <details class="rounded-2xl border border-slate-200 p-4 dark:border-white/10">
+                <summary class="cursor-pointer text-sm font-semibold">Posso usar em Windows 7?</summary>
+                <p class="mt-2 text-sm text-slate-600 dark:text-slate-300">Não recomendado. Os comandos/tweaks foram pensados para Windows 10/11.</p>
+              </details>
+              <details class="rounded-2xl border border-slate-200 p-4 dark:border-white/10">
+                <summary class="cursor-pointer text-sm font-semibold">Como desfazer se der ruim?</summary>
+                <p class="mt-2 text-sm text-slate-600 dark:text-slate-300">Use os scripts de desfazer gerados e/ou Restauração do Sistema para voltar ao ponto criado antes.</p>
+              </details>
+            </div>
+          </section>
+        </div>
+
+        <aside class="lg:col-span-4">
+          <div class="sticky top-24 space-y-4">
+            <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-soft dark:border-white/10 dark:bg-slate-900/40">
+              <h2 class="text-lg font-black tracking-tight">Resumo do pacote</h2>
+              <div class="mt-4 grid grid-cols-2 gap-3">
+                <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-white/10 dark:bg-white/5">
+                  <div class="text-xs font-semibold text-slate-500 dark:text-slate-400">Selecionados</div>
+                  <div class="mt-1 text-xl font-black" id="sumSelected">0</div>
+                </div>
+                <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-white/10 dark:bg-white/5">
+                  <div class="text-xs font-semibold text-slate-500 dark:text-slate-400">Risco médio</div>
+                  <div class="mt-1 text-xl font-black" id="sumRisk">0.0</div>
+                </div>
+                <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-white/10 dark:bg-white/5">
+                  <div class="text-xs font-semibold text-slate-500 dark:text-slate-400">Inclui .BAT</div>
+                  <div class="mt-1 text-xl font-black" id="sumBat">—</div>
+                </div>
+                <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-white/10 dark:bg-white/5">
+                  <div class="text-xs font-semibold text-slate-500 dark:text-slate-400">Inclui .REG</div>
+                  <div class="mt-1 text-xl font-black" id="sumReg">—</div>
+                </div>
+              </div>
+
+              <div class="mt-4 rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700 dark:border-white/10 dark:bg-white/5 dark:text-slate-200">
+                <div class="font-semibold">Dica “brutal” para jogos (com bom senso)</div>
+                <p class="mt-1">Ganho real de FPS/latência costuma vir de: <span class="font-semibold">plano de energia</span>, <span class="font-semibold">Game Mode</span>, <span class="font-semibold">cortar overlays/captura</span>, <span class="font-semibold">reduzir processos em segundo plano</span> e <span class="font-semibold">drivers atualizados</span>.</p>
+              </div>
+
+              <div class="mt-4 flex flex-col gap-2">
+                <button id="btnGenerate2" class="btn btn-primary focus-ring" type="button">Gerar scripts</button>
+                <button id="btnDownload2" class="btn btn-ghost focus-ring" type="button">Baixar scripts</button>
+              </div>
+            </div>
+
+            <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-soft dark:border-white/10 dark:bg-slate-900/40">
+              <h2 class="text-lg font-black tracking-tight">“Regedit tweaks” prontos</h2>
+              <p class="mt-2 text-sm text-slate-600 dark:text-slate-300">Selecione no catálogo. Eu incluí apenas alterações com reversão e impacto previsível (sem mexer em segurança).</p>
+              <div class="mt-4 space-y-2 text-sm text-slate-700 dark:text-slate-200">
+                <div class="flex items-center justify-between rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 dark:border-white/10 dark:bg-white/5">
+                  <span>MenuShowDelay (responsivo)</span>
+                  <span class="badge bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-200">Conservador</span>
+                </div>
+                <div class="flex items-center justify-between rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 dark:border-white/10 dark:bg-white/5">
+                  <span>LongPathsEnabled</span>
+                  <span class="badge bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-200">Conservador</span>
+                </div>
+                <div class="flex items-center justify-between rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 dark:border-white/10 dark:bg-white/5">
+                  <span>Mostrar extensões</span>
+                  <span class="badge bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-200">Conservador</span>
+                </div>
+              </div>
+            </div>
+
+            <footer class="rounded-3xl border border-slate-200 bg-white p-6 text-xs text-slate-500 shadow-soft dark:border-white/10 dark:bg-slate-900/40 dark:text-slate-400">
+              <div class="font-semibold text-slate-700 dark:text-slate-200">Nota</div>
+              <p class="mt-2">Este site gera scripts localmente (no seu navegador). Nada é enviado para servidor.</p>
+            </footer>
+          </div>
+        </aside>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal Ajuda -->
+  <div id="helpModal" class="fixed inset-0 z-50 hidden">
+    <div class="absolute inset-0 bg-black/50"></div>
+    <div class="absolute inset-0 grid place-items-center p-4">
+      <div class="w-full max-w-xl rounded-3xl border border-slate-200 bg-white p-6 shadow-soft dark:border-white/10 dark:bg-slate-900">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <div class="text-lg font-black tracking-tight">Ajuda & Atalhos</div>
+            <div class="mt-1 text-sm text-slate-600 dark:text-slate-300">Feche com <span class="kbd">Esc</span>.</div>
+          </div>
+          <button id="btnCloseHelp" class="btn btn-ghost focus-ring" type="button">Fechar</button>
+        </div>
+        <div class="mt-4 grid gap-3 sm:grid-cols-2">
+          <div class="rounded-2xl border border-slate-200 p-4 text-sm dark:border-white/10">
+            <div class="font-semibold">Teclado</div>
+            <ul class="mt-2 list-disc space-y-1 pl-5 text-slate-700 dark:text-slate-200">
+              <li><span class="kbd">/</span> focar busca</li>
+              <li><span class="kbd">G</span> gerar scripts</li>
+              <li><span class="kbd">D</span> baixar scripts</li>
+              <li><span class="kbd">Esc</span> fechar modal</li>
+            </ul>
+          </div>
+          <div class="rounded-2xl border border-slate-200 p-4 text-sm dark:border-white/10">
+            <div class="font-semibold">Boas práticas</div>
+            <ul class="mt-2 list-disc space-y-1 pl-5 text-slate-700 dark:text-slate-200">
+              <li>Selecione pouco e teste por etapas.</li>
+              <li>Reinicie após tweaks de rede/energia.</li>
+              <li>Guarde os arquivos gerados junto com um “desfazer”.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="fixed bottom-4 left-1/2 z-50 hidden -translate-x-1/2">
+    <div class="rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-800 shadow-soft dark:border-white/10 dark:bg-slate-900 dark:text-slate-100"></div>
+  </div>
+
+  <script>
+    const $ = (sel, root=document) => root.querySelector(sel);
+    const $$ = (sel, root=document) => Array.from(root.querySelectorAll(sel));
+
+    const riskScore = { conservador: 1, agressivo: 2, experimental: 3 };
+
+    /**
+     * TWEAKS
+     * - Keep safe-ish: no Defender/Firewall off, no bcdedit risky changes.
+     * - Provide undo when possible.
+     */
+    const tweaks = [
+      {
+        id: 'restore_point_ps',
+        title: 'Criar ponto de restauração (PowerShell)',
+        level: 'conservador',
+        type: 'ps',
+        category: 'backup',
+        tags: ['restore', 'backup', 'ponto', 'restauração'],
+        desc: 'Cria um ponto de restauração para você voltar atrás caso algo dê errado.',
+        codePs: `# Requer Admin
+try {
+  Enable-ComputerRestore -Drive "C:\\" | Out-Null
+} catch {}
+Checkpoint-Computer -Description "Toolkit Brutal - Antes dos Tweaks" -RestorePointType "MODIFY_SETTINGS"
+Write-Host "Ponto de restauração criado." -ForegroundColor Green
+`,
+        undoPs: `Write-Host "Use a Restauração do Sistema para voltar ao ponto criado." -ForegroundColor Yellow
+`,
+      },
+      {
+        id: 'temp_cleanup_bat',
+        title: 'Limpeza de temporários (TEMP / Windows Temp)',
+        level: 'conservador',
+        type: 'bat',
+        category: 'limpeza',
+        tags: ['temp', 'limpeza', 'cache'],
+        desc: 'Remove arquivos temporários comuns (não remove seus documentos).',
+        codeBat: `echo [1/??] Limpando temporarios...
+set "T1=%TEMP%"
+set "T2=%WINDIR%\\Temp"
+for %%D in ("%T1%" "%T2%") do (
+  if exist "%%~D" (
+    echo - Limpando %%~D
+    del /q /f /s "%%~D\\*" >nul 2>&1
+    for /d %%X in ("%%~D\\*") do rd /s /q "%%~X" >nul 2>&1
+  )
+)
+echo OK: temporarios.
+`,
+        undoBat: `echo Nada a desfazer para limpeza de temporarios.
+`,
+      },
+      {
+        id: 'flush_dns_bat',
+        title: 'Rede: Flush DNS + renovar IP',
+        level: 'conservador',
+        type: 'bat',
+        category: 'rede',
+        tags: ['dns', 'ipconfig', 'rede'],
+        desc: 'Limpa cache DNS e tenta renovar IP (pode derrubar a rede por alguns segundos).',
+        codeBat: `echo [..] Flush DNS / Renew...
+ipconfig /flushdns
+ipconfig /release
+ipconfig /renew
+echo OK: rede.
+`,
+        undoBat: `echo Nada a desfazer para flush/renew.
+`,
+      },
+      {
+        id: 'winsock_reset_bat',
+        title: 'Rede: Reset Winsock (requer reiniciar)',
+        level: 'agressivo',
+        type: 'bat',
+        category: 'rede',
+        tags: ['winsock', 'netsh', 'rede'],
+        desc: 'Reseta o catálogo Winsock. Útil após VPN/adware, mas exige reinício.',
+        codeBat: `echo [..] Reset Winsock (vai exigir reinicio)...
+netsh winsock reset
+netsh int ip reset
+set NEED_REBOOT=1
+echo OK: winsock.
+`,
+        undoBat: `echo Nao ha desfazer simples para winsock reset. Use ponto de restauracao se necessario.
+`,
+      },
+      {
+        id: 'integrity_dism_sfc_bat',
+        title: 'Integridade do Windows: DISM + SFC (demora)',
+        level: 'conservador',
+        type: 'bat',
+        category: 'integridade',
+        tags: ['dism', 'sfc', 'corrupção', 'integridade'],
+        desc: 'Restaura componentes do Windows e corrige arquivos do sistema.',
+        codeBat: `echo [..] DISM + SFC (pode demorar)...
+DISM /Online /Cleanup-Image /RestoreHealth
+sfc /scannow
+echo OK: integridade.
+`,
+        undoBat: `echo Nada a desfazer para DISM/SFC.
+`,
+      },
+      {
+        id: 'ultimate_power_bat',
+        title: 'Energia: ativar “Ultimate Performance” (se disponível)',
+        level: 'agressivo',
+        type: 'bat',
+        category: 'energia',
+        tags: ['energia', 'powercfg', 'performance'],
+        desc: 'Duplica e ativa o plano “Desempenho Máximo/Ultimate Performance”. Bom para desktop; pode aumentar consumo/temperatura.',
+        codeBat: `echo [..] Ativando plano de energia Ultimate Performance...
+for /f "tokens=3" %%A in ('powercfg -duplicatescheme e9a42b02-d5df-448d-aa00-03f14749eb61 ^| findstr /i "GUID"') do set "UP_GUID=%%A"
+if not defined UP_GUID (
+  rem Em alguns sistemas, o comando retorna apenas o GUID
+  for /f "tokens=*" %%A in ('powercfg -duplicatescheme e9a42b02-d5df-448d-aa00-03f14749eb61 2^>nul') do set "UP_GUID=%%A"
+)
+if defined UP_GUID (
+  echo - GUID: %UP_GUID%
+  powercfg /setactive %UP_GUID%
+  echo OK: plano Ultimate Performance ativado.
+) else (
+  echo AVISO: nao foi possivel duplicar/ativar o plano (talvez ja exista ou nao suportado).
+)
+`,
+        undoBat: `echo [..] Voltando para o plano Balanceado...
+powercfg /setactive SCHEME_BALANCED
+echo OK: balanceado.
+`,
+      },
+      {
+        id: 'disable_hibernate_bat',
+        title: 'Armazenamento: desativar hibernação (libera espaço)',
+        level: 'agressivo',
+        type: 'bat',
+        category: 'armazenamento',
+        tags: ['hibernação', 'powercfg', 'hiberfil'],
+        desc: 'Remove hiberfil.sys. Pode afetar “Inicialização Rápida” em alguns PCs.',
+        codeBat: `echo [..] Desativando hibernacao...
+powercfg -h off
+echo OK: hibernacao desativada.
+`,
+        undoBat: `echo [..] Reativando hibernacao...
+powercfg -h on
+echo OK: hibernacao ativada.
+`,
+      },
+      {
+        id: 'trim_ssd_ps',
+        title: 'SSD: otimizar/TRIM (PowerShell)',
+        level: 'conservador',
+        type: 'ps',
+        category: 'armazenamento',
+        tags: ['ssd', 'trim', 'defrag'],
+        desc: 'Executa Optimize-Volume (TRIM). Seguro para SSD (não é desfragmentação clássica).',
+        codePs: `# Requer Admin
+Get-Volume | Where-Object { $_.DriveLetter } | ForEach-Object {
+  Write-Host "Otimizando volume $($_.DriveLetter):" -ForegroundColor Cyan
+  Optimize-Volume -DriveLetter $_.DriveLetter -ReTrim -Verbose
+}
+`,
+        undoPs: `Write-Host "Nada a desfazer para TRIM." -ForegroundColor Yellow
+`,
+      },
+      {
+        id: 'startup_hint_bat',
+        title: 'Abertura rápida: abrir gerenciador de inicialização (manual)',
+        level: 'conservador',
+        type: 'bat',
+        category: 'startup',
+        tags: ['inicialização', 'startup', 'taskmgr'],
+        desc: 'Abre o Gerenciador de Tarefas na aba de Inicialização (você escolhe o que desativar).',
+        codeBat: `echo [..] Abrindo Gerenciador de Tarefas (voce decide o que desativar)...
+start "" taskmgr
+`,
+        undoBat: `echo Nada a desfazer (acao manual).
+`,
+      },
+      {
+        id: 'menu_show_delay_reg',
+        title: 'Regedit: MenuShowDelay = 100 (menus mais rápidos)',
+        level: 'conservador',
+        type: 'reg',
+        category: 'regedit',
+        tags: ['regedit', 'menu', 'responsivo'],
+        desc: 'Deixa menus mais responsivos (valor padrão comum: 400).',
+        codeReg: `; Menus mais rapidos
+[HKEY_CURRENT_USER\\Control Panel\\Desktop]
+"MenuShowDelay"="100"
+`,
+        undoReg: `; Voltar ao padrao (comum)
+[HKEY_CURRENT_USER\\Control Panel\\Desktop]
+"MenuShowDelay"="400"
+`,
+      },
+      {
+        id: 'long_paths_reg',
+        title: 'Regedit: Ativar caminhos longos (LongPathsEnabled)',
+        level: 'conservador',
+        type: 'reg',
+        category: 'regedit',
+        tags: ['regedit', 'long paths', 'caminhos'],
+        desc: 'Evita erros de caminho muito longo em alguns apps (Windows 10/11).',
+        codeReg: `; Habilitar caminhos longos
+[HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\FileSystem]
+"LongPathsEnabled"=dword:00000001
+`,
+        undoReg: `; Desabilitar caminhos longos
+[HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\FileSystem]
+"LongPathsEnabled"=dword:00000000
+`,
+      },
+      {
+        id: 'show_extensions_reg',
+        title: 'Regedit: Mostrar extensões de arquivo',
+        level: 'conservador',
+        type: 'reg',
+        category: 'regedit',
+        tags: ['regedit', 'explorer', 'extensões'],
+        desc: 'Segurança e produtividade: mostra .exe, .jpg, etc.',
+        codeReg: `; Mostrar extensoes de arquivo
+[HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced]
+"HideFileExt"=dword:00000000
+`,
+        undoReg: `; Ocultar extensoes
+[HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced]
+"HideFileExt"=dword:00000001
+`,
+      },
+      {
+        id: 'disable_gamebar_reg',
+        title: 'Regedit: Desativar Xbox Game Bar (reduz sobreposição)',
+        level: 'agressivo',
+        type: 'reg',
+        category: 'gaming',
+        tags: ['xbox', 'game bar', 'overlay', 'jogos'],
+        desc: 'Pode reduzir interferência/overlay em jogos. Você pode reativar depois.',
+        codeReg: `; Desativar Game Bar
+[HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\GameDVR]
+"AppCaptureEnabled"=dword:00000000
+
+[HKEY_CURRENT_USER\\System\\GameConfigStore]
+"GameDVR_Enabled"=dword:00000000
+`,
+        undoReg: `; Reativar Game Bar
+[HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\GameDVR]
+"AppCaptureEnabled"=dword:00000001
+
+[HKEY_CURRENT_USER\\System\\GameConfigStore]
+"GameDVR_Enabled"=dword:00000001
+`,
+      },
+      {
+        id: 'game_mode_reg',
+        title: 'Gaming: ativar Game Mode (Windows)',
+        level: 'conservador',
+        type: 'reg',
+        category: 'gaming',
+        tags: ['game mode', 'jogos', 'fps'],
+        desc: 'Ativa o Game Mode (prioriza recursos para jogos; normalmente é seguro).',
+        codeReg: `; Ativar Game Mode
+[HKEY_CURRENT_USER\\Software\\Microsoft\\GameBar]
+"AllowAutoGameMode"=dword:00000001
+"AutoGameModeEnabled"=dword:00000001
+`,
+        undoReg: `; Desativar Game Mode
+[HKEY_CURRENT_USER\\Software\\Microsoft\\GameBar]
+"AllowAutoGameMode"=dword:00000000
+"AutoGameModeEnabled"=dword:00000000
+`,
+      },
+      {
+        id: 'disable_pointer_precision_reg',
+        title: 'Input: desativar “Enhance pointer precision” (mouse aceleração)',
+        level: 'conservador',
+        type: 'reg',
+        category: 'input',
+        tags: ['mouse', 'aceleração', 'input lag'],
+        desc: 'Desativa aceleração do mouse (melhora consistência de mira).',
+        codeReg: `; Mouse sem aceleracao (enhance pointer precision OFF)
+[HKEY_CURRENT_USER\\Control Panel\\Mouse]
+"MouseSpeed"="0"
+"MouseThreshold1"="0"
+"MouseThreshold2"="0"
+`,
+        undoReg: `; Voltar ao padrao do Windows (geralmente aceleração ON)
+[HKEY_CURRENT_USER\\Control Panel\\Mouse]
+"MouseSpeed"="1"
+"MouseThreshold1"="6"
+"MouseThreshold2"="10"
+`,
+      },
+      {
+        id: 'system_responsiveness_reg',
+        title: 'Gaming: priorizar apps/jogos (SystemResponsiveness = 0)',
+        level: 'agressivo',
+        type: 'reg',
+        category: 'gaming',
+        tags: ['mmcss', 'systemresponsiveness', 'latência'],
+        desc: 'Ajuste do MMCSS para reduzir “reserva” para tarefas em segundo plano. Pode ajudar em stutter/latência em alguns PCs.',
+        codeReg: `; MMCSS - SystemResponsiveness
+[HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile]
+"SystemResponsiveness"=dword:00000000
+`,
+        undoReg: `; Voltar ao padrão comum (20 decimal)
+[HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile]
+"SystemResponsiveness"=dword:00000014
+`,
+      },
+      {
+        id: 'mmcss_games_priority_reg',
+        title: 'Gaming: aumentar prioridade MMCSS para jogos (GPU/CPU Priority)',
+        level: 'experimental',
+        type: 'reg',
+        category: 'gaming',
+        tags: ['mmcss', 'games', 'prioridade'],
+        desc: 'Tweak clássico para priorizar tarefas de jogo no MMCSS. Pode ajudar, pode não fazer diferença — incluo como experimental com desfazer.',
+        codeReg: `; MMCSS - Games task tuning
+[HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games]
+"GPU Priority"=dword:00000008
+"Priority"=dword:00000006
+"Scheduling Category"="High"
+"SFIO Priority"="High"
+`,
+        undoReg: `; MMCSS - voltar mais perto do padrão
+[HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games]
+"GPU Priority"=dword:00000008
+"Priority"=dword:00000002
+"Scheduling Category"="Medium"
+"SFIO Priority"="Normal"
+`,
+      },
+      {
+        id: 'disable_hags_reg',
+        title: 'Gaming: desativar HAGS (Hardware-accelerated GPU scheduling)',
+        level: 'experimental',
+        type: 'reg',
+        category: 'gaming',
+        tags: ['hags', 'gpu scheduling', 'stutter'],
+        desc: 'Em alguns setups, desativar HAGS reduz stutter/input lag; em outros piora. Teste e compare.',
+        codeReg: `; HAGS (HwSchMode) - 2 = OFF, 1 = ON (varia por versão)
+[HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers]
+"HwSchMode"=dword:00000002
+`,
+        undoReg: `; Voltar ao “padrão do sistema” (deixar o Windows decidir)
+[HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers]
+"HwSchMode"=-
+`,
+      },
+      {
+        id: 'disable_widgets_bat',
+        title: 'Gaming: desativar Widgets/Chat (Windows 11) e matar processo',
+        level: 'agressivo',
+        type: 'bat',
+        category: 'gaming',
+        tags: ['widgets', 'webview2', 'chat', 'background'],
+        desc: 'Desativa Widgets no Explorer (quando aplicável) e encerra processos relacionados (pode voltar depois).',
+        codeBat: `echo [..] Desativando Widgets/Chat (se existir) e encerrando processos...
+rem Tenta desativar Widgets pelo registro (HKCU)
+reg add "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced" /v TaskbarDa /t REG_DWORD /d 0 /f >nul 2>&1
+rem Encerra processos comuns
+taskkill /f /im Widgets.exe >nul 2>&1
+taskkill /f /im WebViewHost.exe >nul 2>&1
+echo OK: widgets/chat.
+`,
+        undoBat: `echo [..] Reativando Widgets (se existir)...
+reg add "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced" /v TaskbarDa /t REG_DWORD /d 1 /f >nul 2>&1
+echo OK: widgets (pode exigir logoff/reiniciar Explorer).
+`,
+      },
+      {
+        id: 'gaming_background_kill_bat',
+        title: 'Gaming: “Fechar tudo em segundo plano” (safe-kill + parar serviços comuns)',
+        level: 'experimental',
+        type: 'bat',
+        category: 'gaming',
+        tags: ['fps', 'background', 'processos', 'serviços', 'latência'],
+        desc: 'Encerra processos comuns de overlay/launchers e para serviços Xbox. NÃO mexe em drivers/Defender. Pode fechar coisas que você usa (OneDrive/Discord/SteamWebHelper etc.).',
+        codeBat: `echo [..] Gaming cleanup: encerrando processos comuns em segundo plano...
+rem ---- Overlays / capturas / launchers (ajuste conforme seu PC)
+for %%P in (
+  "GameBar.exe"
+  "GameBarFTServer.exe"
+  "XboxAppServices.exe"
+  "YourPhone.exe"
+  "PhoneExperienceHost.exe"
+  "OneDrive.exe"
+  "Teams.exe"
+  "ms-teams.exe"
+  "SteamWebHelper.exe"
+  "EpicWebHelper.exe"
+  "RiotClientServices.exe"
+  "Battle.net.exe"
+  "AdobeIPCBroker.exe"
+  "CCXProcess.exe"
+  "AcrobatNotificationClient.exe"
+  "Dropbox.exe"
+  "GoogleDriveFS.exe"
+  "SearchApp.exe"
+  "SearchHost.exe"
+  "Widgets.exe"
+  "WebViewHost.exe"
+) do (
+  taskkill /f /im %%~P >nul 2>&1
+)
+
+echo [..] Parando servicos Xbox (se existirem)...
+for %%S in (XblAuthManager XblGameSave XboxGipSvc XboxNetApiSvc) do (
+  sc stop %%S >nul 2>&1
+)
+
+echo [..] Ajustando prioridade do explorer/jogo é melhor via Game Mode, mas reiniciar Explorer libera RAM...
+rem Opcional: reiniciar explorer para aplicar algumas mudancas de taskbar/widgets
+taskkill /f /im explorer.exe >nul 2>&1
+start explorer.exe
+
+echo OK: limpeza gaming.
+`,
+        undoBat: `echo [..] Desfazer parcial: reabrir itens fechados manualmente.
+echo Servicos Xbox voltam a iniciar conforme configuracao do Windows.
+echo Dica: reinicie o PC para restaurar tudo.
+`,
+      },
+      {
+        id: 'disable_xbox_services_bat',
+        title: 'Gaming: desativar serviços Xbox (reduz processos)',
+        level: 'agressivo',
+        type: 'bat',
+        category: 'gaming',
+        tags: ['xbox', 'serviços', 'background'],
+        desc: 'Define serviços Xbox como Manual/Disabled (conforme existir). Pode impactar Xbox/Store/alguns jogos.',
+        codeBat: `echo [..] Desativando servicos Xbox (pode impactar recursos Xbox)...
+for %%S in (XblAuthManager XblGameSave XboxGipSvc XboxNetApiSvc) do (
+  sc stop %%S >nul 2>&1
+  sc config %%S start= disabled >nul 2>&1
+)
+echo OK: servicos Xbox desativados.
+`,
+        undoBat: `echo [..] Reativando servicos Xbox (Manual)...
+for %%S in (XblAuthManager XblGameSave XboxGipSvc XboxNetApiSvc) do (
+  sc config %%S start= demand >nul 2>&1
+)
+echo OK: servicos Xbox em Manual.
+`,
+      },
+      {
+        id: 'disable_sysmain_bat',
+        title: 'Gaming: parar/Desativar SysMain (Superfetch) (testar)',
+        level: 'experimental',
+        type: 'bat',
+        category: 'gaming',
+        tags: ['sysmain', 'superfetch', 'stutter', 'hdd', 'ssd'],
+        desc: 'Em SSD geralmente não ajuda; em alguns PCs pode reduzir stutter, em outros piora. Incluo como “testar e medir”.',
+        codeBat: `echo [..] Parando SysMain...
+sc stop SysMain >nul 2>&1
+sc config SysMain start= disabled >nul 2>&1
+echo OK: SysMain desativado.
+`,
+        undoBat: `echo [..] Reativando SysMain (Automatic)...
+sc config SysMain start= auto >nul 2>&1
+sc start SysMain >nul 2>&1
+echo OK: SysMain reativado.
+`,
+      },
+      {
+        id: 'disable_transparency_reg',
+        title: 'UI: desativar transparência (menos carga GPU/UI)',
+        level: 'conservador',
+        type: 'reg',
+        category: 'ui',
+        tags: ['transparência', 'ui', 'fps'],
+        desc: 'Desativa efeitos de transparência do Windows (pode reduzir uso leve de GPU/CPU).',
+        codeReg: `; Desativar transparência
+[HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize]
+"EnableTransparency"=dword:00000000
+`,
+        undoReg: `; Reativar transparência
+[HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize]
+"EnableTransparency"=dword:00000001
+`,
+      },
+      {
+        id: 'input_priority_separation_reg',
+        title: 'Sistema: Win32PrioritySeparation (favor apps em primeiro plano)',
+        level: 'experimental',
+        type: 'reg',
+        category: 'system',
+        tags: ['prioridade', 'foreground', 'latência'],
+        desc: 'Ajuste de agendamento para favorecer programas em primeiro plano. Pode ajudar em responsividade; pode piorar em multitarefa.',
+        codeReg: `; Win32PrioritySeparation (hex)
+[HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\PriorityControl]
+"Win32PrioritySeparation"=dword:00000026
+`,
+        undoReg: `; Voltar ao padrao comum
+[HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\PriorityControl]
+"Win32PrioritySeparation"=dword:00000002
+`,
+      },
+      {
+        id: 'latency_network_throttling_reg',
+        title: 'Rede: reduzir throttling multimídia (NetworkThrottlingIndex) (experimental)',
+        level: 'experimental',
+        type: 'reg',
+        category: 'rede',
+        tags: ['latência', 'network throttling', 'mmcss', 'ping'],
+        desc: 'Tweak antigo: pode reduzir latência em alguns casos, pode não ter efeito. Requer reiniciar.',
+        codeReg: `; NetworkThrottlingIndex - desabilitar throttle (ffffffff)
+[HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile]
+"NetworkThrottlingIndex"=dword:ffffffff
+`,
+        undoReg: `; Voltar ao padrão comum (10 decimal)
+[HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile]
+"NetworkThrottlingIndex"=dword:0000000a
+`,
+      },
+      {
+        id: 'disable_power_throttling_reg',
+        title: 'Gaming: desativar Power Throttling (menos “economia” em segundo plano)',
+        level: 'agressivo',
+        type: 'reg',
+        category: 'gaming',
+        tags: ['power throttling', 'fps', 'stutter'],
+        desc: 'Evita que o Windows “throttle” processos em certas condições. Pode aumentar consumo/bateria.',
+        codeReg: `; PowerThrottlingOff
+[HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Power\\PowerThrottling]
+"PowerThrottlingOff"=dword:00000001
+`,
+        undoReg: `; Voltar ao padrão
+[HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Power\\PowerThrottling]
+"PowerThrottlingOff"=dword:00000000
+`,
+      },
+      {
+        id: 'disable_fso_reg',
+        title: 'Gaming: desativar “Fullscreen Optimizations” (FSE behavior) (experimental)',
+        level: 'experimental',
+        type: 'reg',
+        category: 'gaming',
+        tags: ['fullscreen', 'optimizations', 'fse', 'input lag'],
+        desc: 'Tenta forçar comportamento mais “exclusive fullscreen” em alguns jogos. Pode ajudar input lag, pode quebrar overlays/alt-tab. Requer reiniciar.',
+        codeReg: `; GameConfigStore - FSE behavior
+[HKEY_CURRENT_USER\\System\\GameConfigStore]
+"GameDVR_FSEBehaviorMode"=dword:00000002
+"GameDVR_HonorUserFSEBehaviorMode"=dword:00000001
+"GameDVR_DXGIHonorFSEWindowsCompatible"=dword:00000001
+"GameDVR_EFSEFeatureFlags"=dword:00000000
+`,
+        undoReg: `; Voltar ao padrão do sistema
+[HKEY_CURRENT_USER\\System\\GameConfigStore]
+"GameDVR_FSEBehaviorMode"=dword:00000000
+"GameDVR_HonorUserFSEBehaviorMode"=dword:00000000
+"GameDVR_DXGIHonorFSEWindowsCompatible"=dword:00000000
+"GameDVR_EFSEFeatureFlags"=dword:00000000
+`,
+      },
+      {
+        id: 'network_low_latency_ps',
+        title: 'Rede: baixa latência (TCPNoDelay/TcpAckFrequency) em interfaces ativas (PowerShell)',
+        level: 'experimental',
+        type: 'ps',
+        category: 'rede',
+        tags: ['nagle', 'tcpnodelay', 'tcpackfrequency', 'latência', 'jogos'],
+        desc: 'Aplica tweaks de baixa latência por interface ativa (pode melhorar “hit reg”/responsividade em alguns jogos, pode piorar rede em outros). Requer reinício.',
+        codePs: `# Requer Admin
+# AVISO: este tweak é controverso. Faça teste A/B e tenha como desfazer.
+$adapters = Get-NetAdapter | Where-Object { $_.Status -eq 'Up' -and $_.InterfaceGuid }
+if (-not $adapters) {
+  Write-Host "Nenhum adaptador ativo encontrado." -ForegroundColor Yellow
+} else {
+  foreach ($a in $adapters) {
+    $guid = $a.InterfaceGuid.ToString('B')
+    $path = "HKLM:\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters\\Interfaces\\$guid"
+    Write-Host "Aplicando low-latency em $($a.Name) ($guid)" -ForegroundColor Cyan
+    New-Item -Path $path -Force | Out-Null
+    New-ItemProperty -Path $path -Name "TCPNoDelay" -PropertyType DWord -Value 1 -Force | Out-Null
+    New-ItemProperty -Path $path -Name "TcpAckFrequency" -PropertyType DWord -Value 1 -Force | Out-Null
+    New-ItemProperty -Path $path -Name "TcpDelAckTicks" -PropertyType DWord -Value 0 -Force | Out-Null
+  }
+  Write-Host "OK. Reinicie o PC para aplicar." -ForegroundColor Green
+}
+`,
+        undoPs: `# Requer Admin
+$adapters = Get-NetAdapter | Where-Object { $_.Status -eq 'Up' -and $_.InterfaceGuid }
+foreach ($a in $adapters) {
+  $guid = $a.InterfaceGuid.ToString('B')
+  $path = "HKLM:\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters\\Interfaces\\$guid"
+  Write-Host "Removendo low-latency de $($a.Name) ($guid)" -ForegroundColor Cyan
+  foreach ($name in 'TCPNoDelay','TcpAckFrequency','TcpDelAckTicks') {
+    Remove-ItemProperty -Path $path -Name $name -ErrorAction SilentlyContinue
+  }
+}
+Write-Host "OK. Reinicie o PC." -ForegroundColor Green
+`,
+      },
+      {
+        id: 'start_game_high_priority_bat',
+        title: 'Gaming: iniciar um jogo com prioridade ALTA (manual)',
+        level: 'conservador',
+        type: 'bat',
+        category: 'gaming',
+        tags: ['prioridade', 'start', 'high', 'fps'],
+        desc: 'Abre um executável de jogo com prioridade alta (você informa o caminho). Não altera o sistema.',
+        codeBat: `echo [..] Iniciar jogo com prioridade alta (manual)
+echo Digite o caminho completo do .exe do jogo (ex.: C:\\Games\\MeuJogo\\game.exe)
+set /p GAME_EXE=Jogo EXE: 
+if not exist "%GAME_EXE%" (
+  echo ERRO: arquivo nao encontrado.
+  pause
+  goto :eof
+)
+start "" /high "%GAME_EXE%"
+echo OK: jogo iniciado.
+`,
+        undoBat: `echo Nada a desfazer (apenas iniciou o jogo).
+`,
+      },
+      {
+        id: 'visual_effects_hint_bat',
+        title: 'UI: abrir configurações de desempenho visual (manual)',
+        level: 'conservador',
+        type: 'bat',
+        category: 'ui',
+        tags: ['visual', 'efeitos', 'sysdm'],
+        desc: 'Abre a tela “Opções de Desempenho” para você escolher “Ajustar para obter melhor desempenho”.',
+        codeBat: `echo [..] Abrindo Opcoes de Desempenho (ajuste manual)...
+start "" SystemPropertiesPerformance.exe
+`,
+        undoBat: `echo Nada a desfazer (acao manual).
+`,
+      },
+      {
+        id: 'clear_prefetch_note',
+        title: 'Limpeza: NÃO limpar Prefetch (explicação)',
+        level: 'conservador',
+        type: 'ps',
+        category: 'educacao',
+        tags: ['prefetch', 'mito', 'limpeza'],
+        desc: 'Muita gente recomenda apagar Prefetch, mas geralmente piora a inicialização. Incluo como “anti-tweak”.',
+        codePs: `Write-Host "Dica: Evite limpar Prefetch regularmente; pode piorar desempenho. Foque em TEMP/DISM/SFC e startup." -ForegroundColor Cyan
+`,
+        undoPs: `# N/A
+`,
+      },
+      {
+        id: 'experimental_net_autotuning_bat',
+        title: 'Experimental: verificar AutoTuning do TCP (apenas consulta)',
+        level: 'experimental',
+        type: 'bat',
+        category: 'rede',
+        tags: ['tcp', 'autotuning', 'netsh'],
+        desc: 'Somente mostra o estado atual (não altera). Alguns guias mandam desativar — aqui é só diagnóstico.',
+        codeBat: `echo [..] Consultando TCP autotuning (diagnostico)...
+netsh interface tcp show global
+`,
+        undoBat: `echo N/A
+`,
+      },
+    ];
+
+    const state = {
+      selected: new Set(),
+      generated: {
+        bat: '',
+        reg: '',
+        ps: '',
+        undoBat: '',
+        undoReg: ''
+      }
+    };
+
+    function toast(msg) {
+      const t = $('#toast');
+      const box = $('#toast > div');
+      box.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => t.classList.add('hidden'), 1800);
+    }
+
+    function escapeForRegHeader(s) {
+      // Reg files are plain; we just ensure CRLF later.
+      return s;
+    }
+
+    function normalizeEOL(s) {
+      return s.replace(/\r?\n/g, '\r\n');
+    }
+
+    function buildBat(selectedTweaks) {
+      const lines = [];
+      lines.push('@echo off');
+      lines.push('setlocal EnableExtensions EnableDelayedExpansion');
+      lines.push('title Toolkit Brutal - Otimizacao (BAT)');
+      lines.push('cd /d "%~dp0"');
+      lines.push('');
+      lines.push('rem ===== Auto-elevacao (UAC) =====');
+      lines.push('rem Se nao estiver como Admin, reabre este .bat com "RunAs".');
+      lines.push('net session >nul 2>&1');
+      lines.push('if %errorlevel% neq 0 (');
+      lines.push('  echo Solicitando privilegios de ADMINISTRADOR (UAC)...');
+      lines.push('  powershell -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -Command "Start-Process -FilePath \'%~f0\' -Verb RunAs" >nul 2>&1');
+      lines.push('  echo Se nada acontecer:');
+      lines.push('  echo - Clique com o botao direito no arquivo e escolha "Executar como administrador"');
+      lines.push('  echo - Se o Windows bloquear por arquivo baixado: Propriedades ^> Desbloquear');
+      lines.push('  exit /b');
+      lines.push(')');
+      lines.push('');
+      lines.push('set NEED_REBOOT=0');
+      lines.push('echo.');
+      lines.push('echo ===============================================');
+      lines.push('echo  Toolkit Brutal - Otimizacao (com cuidado)');
+      lines.push('echo ===============================================');
+      lines.push('echo.');
+      lines.push('echo DICAS se o .BAT nao abrir/rodar:');
+      lines.push('echo - Clique com botao direito ^> Executar como administrador');
+      lines.push('echo - Se Windows bloquear: Propriedades ^> Desbloquear');
+      lines.push('echo - Se antivirus bloquear: permita/adicione excecao para este arquivo');
+      lines.push('echo - Se abrir e fechar rapido: abra CMD como Admin e rode: otimizacao.bat');
+      lines.push('echo.');
+
+      const batTweaks = selectedTweaks.filter(t => t.type === 'bat');
+      if (!batTweaks.length) {
+        lines.push('echo Nenhum tweak .BAT selecionado.');
+      } else {
+        lines.push('echo Iniciando tweaks .BAT...');
+        lines.push('echo.');
+        let idx = 1;
+        for (const t of batTweaks) {
+          lines.push(`echo ---- (${idx}/${batTweaks.length}) ${t.title} ----`);
+          lines.push(t.codeBat.trimEnd());
+          lines.push('echo.');
+          idx++;
+        }
+      }
+
+      lines.push('if "%NEED_REBOOT%"=="1" (');
+      lines.push('  echo Alguns ajustes pedem REINICIO.');
+      lines.push(')');
+      lines.push('echo Concluido.');
+      lines.push('pause');
+      return normalizeEOL(lines.join('\n') + '\n');
+    }
+
+    function buildUndoBat(selectedTweaks) {
+      const lines = [];
+      lines.push('@echo off');
+      lines.push('setlocal EnableExtensions EnableDelayedExpansion');
+      lines.push('title Toolkit Brutal - DESFAZER (BAT)');
+      lines.push('cd /d "%~dp0"');
+      lines.push('');
+      lines.push('rem ===== Auto-elevacao (UAC) =====');
+      lines.push('net session >nul 2>&1');
+      lines.push('if %errorlevel% neq 0 (');
+      lines.push('  echo Solicitando privilegios de ADMINISTRADOR (UAC)...');
+      lines.push('  powershell -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -Command "Start-Process -FilePath \'%~f0\' -Verb RunAs" >nul 2>&1');
+      lines.push('  echo Se nada acontecer:');
+      lines.push('  echo - Clique com o botao direito no arquivo e escolha "Executar como administrador"');
+      lines.push('  echo - Se o Windows bloquear por arquivo baixado: Propriedades ^> Desbloquear');
+      lines.push('  exit /b');
+      lines.push(')');
+      lines.push('');
+      lines.push('echo ===============================================');
+      lines.push('echo  Toolkit Brutal - DESFAZER (BAT)');
+      lines.push('echo ===============================================');
+      lines.push('echo.');
+      lines.push('echo DICAS se o .BAT nao abrir/rodar:');
+      lines.push('echo - Clique com botao direito ^> Executar como administrador');
+      lines.push('echo - Se Windows bloquear: Propriedades ^> Desbloquear');
+      lines.push('echo - Se abrir e fechar rapido: abra CMD como Admin e rode: desfazer.bat');
+      lines.push('echo.');
+
+      const batTweaks = selectedTweaks.filter(t => t.type === 'bat');
+      if (!batTweaks.length) {
+        lines.push('echo Nenhum tweak .BAT selecionado para desfazer.');
+      } else {
+        lines.push('echo Tentando desfazer...');
+        lines.push('echo.');
+        let idx = 1;
+        for (const t of batTweaks) {
+          const undo = (t.undoBat || '').trim();
+          lines.push(`echo ---- (${idx}/${batTweaks.length}) Desfazer: ${t.title} ----`);
+          lines.push(undo ? undo : 'echo Nao ha desfazer definido para este item.');
+          lines.push('echo.');
+          idx++;
+        }
+      }
+
+      lines.push('echo Concluido.');
+      lines.push('pause');
+      return normalizeEOL(lines.join('\n') + '\n');
+    }
+
+    function buildReg(selectedTweaks) {
+      const regTweaks = selectedTweaks.filter(t => t.type === 'reg');
+      if (!regTweaks.length) return '';
+
+      const parts = [];
+      parts.push('Windows Registry Editor Version 5.00');
+      parts.push('');
+      parts.push('; Toolkit Brutal - Tweaks selecionados');
+      parts.push('; Dica: crie um ponto de restauracao antes.');
+      parts.push('');
+
+      for (const t of regTweaks) {
+        parts.push(`; ---- ${t.title} (${t.level}) ----`);
+        parts.push(t.codeReg.trimEnd());
+        parts.push('');
+      }
+
+      return normalizeEOL(escapeForRegHeader(parts.join('\n')) + '\n');
+    }
+
+    function buildUndoReg(selectedTweaks) {
+      const regTweaks = selectedTweaks.filter(t => t.type === 'reg');
+      if (!regTweaks.length) return '';
+
+      const parts = [];
+      parts.push('Windows Registry Editor Version 5.00');
+      parts.push('');
+      parts.push('; Toolkit Brutal - DESFAZER (tweaks selecionados)');
+      parts.push('');
+
+      for (const t of regTweaks) {
+        parts.push(`; ---- DESFAZER: ${t.title} ----`);
+        parts.push(((t.undoReg || '; Nao ha desfazer definido para este item.')).trimEnd());
+        parts.push('');
+      }
+
+      return normalizeEOL(parts.join('\n') + '\n');
+    }
+
+    function buildPs(selectedTweaks) {
+      const psTweaks = selectedTweaks.filter(t => t.type === 'ps');
+      const parts = [];
+      parts.push('#requires -RunAsAdministrator');
+      parts.push('Set-StrictMode -Version Latest');
+      parts.push('$ErrorActionPreference = "Stop"');
+      parts.push('');
+      parts.push('Write-Host "===============================================" -ForegroundColor DarkCyan');
+      parts.push('Write-Host " Toolkit Brutal - Otimizacao (PowerShell)" -ForegroundColor DarkCyan');
+      parts.push('Write-Host "===============================================" -ForegroundColor DarkCyan');
+      parts.push('');
+
+      if (!psTweaks.length) {
+        parts.push('Write-Host "Nenhum tweak PowerShell selecionado." -ForegroundColor Yellow');
+        return normalizeEOL(parts.join('\n') + '\n');
+      }
+
+      let idx = 1;
+      for (const t of psTweaks) {
+        parts.push(`Write-Host "---- (${idx}/${psTweaks.length}) ${t.title} ----" -ForegroundColor Cyan`);
+        parts.push((t.codePs || '').trimEnd());
+        parts.push('');
+        idx++;
+      }
+
+      parts.push('Write-Host "Concluido." -ForegroundColor Green');
+      return normalizeEOL(parts.join('\n') + '\n');
+    }
+
+    function downloadText(filename, text) {
+      const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 500);
+    }
+
+    function levelBadge(level) {
+      const map = {
+        conservador: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-200',
+        agressivo: 'bg-amber-100 text-amber-900 dark:bg-amber-500/15 dark:text-amber-200',
+        experimental: 'bg-rose-100 text-rose-900 dark:bg-rose-500/15 dark:text-rose-200'
+      };
+      return map[level] || map.conservador;
+    }
+
+    function typeBadge(type) {
+      const map = {
+        bat: 'bg-sky-100 text-sky-900 dark:bg-sky-500/15 dark:text-sky-200',
+        reg: 'bg-violet-100 text-violet-900 dark:bg-violet-500/15 dark:text-violet-200',
+        ps: 'bg-fuchsia-100 text-fuchsia-900 dark:bg-fuchsia-500/15 dark:text-fuchsia-200'
+      };
+      return map[type] || map.bat;
+    }
+
+    function render() {
+      const q = ($('#search').value || '').trim().toLowerCase();
+      const level = $('#filterLevel').value;
+      const type = $('#filterType').value;
+
+      const list = $('#tweakList');
+      list.innerHTML = '';
+
+      const filtered = tweaks.filter(t => {
+        const inQ = !q || [t.title, t.desc, t.category, ...(t.tags||[])].join(' ').toLowerCase().includes(q);
+        const inLevel = (level === 'all') || (t.level === level);
+        const inType = (type === 'all') || (t.type === type);
+        return inQ && inLevel && inType;
+      });
+
+      $('#shownCount').textContent = String(filtered.length);
+
+      for (const t of filtered) {
+        const checked = state.selected.has(t.id);
+        const card = document.createElement('div');
+        card.className = 'rounded-2xl border border-slate-200 bg-white p-4 transition hover:border-slate-300 dark:border-white/10 dark:bg-slate-950/20 dark:hover:border-white/20';
+        card.innerHTML = `
+          <div class="flex items-start gap-3">
+            <div class="pt-0.5">
+              <input class="h-5 w-5 rounded border-slate-300 text-slate-900 focus-ring dark:border-white/20 dark:bg-slate-950/40" type="checkbox" ${checked ? 'checked' : ''} aria-label="Selecionar ${t.title}" />
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="flex flex-wrap items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="truncate text-sm font-extrabold tracking-tight">${t.title}</div>
+                  <div class="mt-1 text-xs text-slate-500 dark:text-slate-400">Categoria: ${t.category}</div>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                  <span class="badge ${typeBadge(t.type)}">${t.type.toUpperCase()}</span>
+                  <span class="badge ${levelBadge(t.level)}">${t.level}</span>
+                </div>
+              </div>
+              <p class="mt-2 text-sm text-slate-600 dark:text-slate-300">${t.desc}</p>
+              <div class="mt-3 flex flex-wrap gap-2">
+                <button class="btn btn-ghost focus-ring" type="button" data-preview="${t.id}">Preview</button>
+                <button class="btn btn-ghost focus-ring" type="button" data-toggle="${t.id}">${checked ? 'Remover' : 'Adicionar'}</button>
+              </div>
+              <div class="mt-3 hidden" id="preview_${t.id}">
+                <div class="rounded-xl bg-slate-950 p-3 text-slate-100">
+                  <pre class="codeblock">${escapeHtml(previewCode(t))}</pre>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+
+        // Bind handlers
+        const cb = $('input[type="checkbox"]', card);
+        cb.addEventListener('change', () => {
+          toggleSelect(t.id, cb.checked);
+        });
+        $('[data-toggle]', card).addEventListener('click', () => {
+          toggleSelect(t.id);
+        });
+        $('[data-preview]', card).addEventListener('click', () => {
+          const el = $(`#preview_${t.id}`);
+          el.classList.toggle('hidden');
+        });
+
+        list.appendChild(card);
+      }
+
+      updateSummary();
+    }
+
+    function previewCode(t) {
+      if (t.type === 'bat') return t.codeBat || '';
+      if (t.type === 'reg') return t.codeReg || '';
+      return t.codePs || '';
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#039;');
+    }
+
+    function toggleSelect(id, force) {
+      const has = state.selected.has(id);
+      const shouldSelect = (typeof force === 'boolean') ? force : !has;
+      if (shouldSelect) state.selected.add(id);
+      else state.selected.delete(id);
+      updateSelectedCount();
+      render();
+    }
+
+    function updateSelectedCount() {
+      $('#selectedCount').textContent = String(state.selected.size);
+    }
+
+    function updateSummary() {
+      const selectedTweaks = tweaks.filter(t => state.selected.has(t.id));
+      const avg = selectedTweaks.length
+        ? (selectedTweaks.reduce((s, t) => s + (riskScore[t.level] || 1), 0) / selectedTweaks.length)
+        : 0;
+      const hasBat = selectedTweaks.some(t => t.type === 'bat');
+      const hasReg = selectedTweaks.some(t => t.type === 'reg');
+
+      $('#sumSelected').textContent = String(selectedTweaks.length);
+      $('#sumRisk').textContent = avg.toFixed(1);
+      $('#sumBat').textContent = hasBat ? 'Sim' : 'Não';
+      $('#sumReg').textContent = hasReg ? 'Sim' : 'Não';
+
+      updateSelectedCount();
+    }
+
+    function generateAll() {
+      const selectedTweaks = tweaks.filter(t => state.selected.has(t.id));
+      state.generated.bat = buildBat(selectedTweaks);
+      state.generated.reg = buildReg(selectedTweaks);
+      state.generated.ps = buildPs(selectedTweaks);
+      state.generated.undoBat = buildUndoBat(selectedTweaks);
+      state.generated.undoReg = buildUndoReg(selectedTweaks);
+
+      $('#outBat').textContent = state.generated.bat || '— (nenhum tweak .BAT selecionado)';
+      $('#outReg').textContent = state.generated.reg || '— (nenhum tweak .REG selecionado)';
+      $('#outPs').textContent = state.generated.ps || '— (nenhum tweak PowerShell selecionado)';
+      $('#outUndoBat').textContent = state.generated.undoBat || '—';
+      $('#outUndoReg').textContent = state.generated.undoReg || '—';
+
+      toast('Scripts gerados.');
+    }
+
+    function downloadAll() {
+      if (!state.generated.bat && !state.generated.reg && !state.generated.ps) {
+        generateAll();
+      }
+
+      if (state.generated.bat) downloadText('otimizacao.bat', state.generated.bat);
+      if (state.generated.reg) downloadText('tweaks.reg', state.generated.reg);
+      if (state.generated.ps) downloadText('otimizacao.ps1', state.generated.ps);
+      if (state.generated.undoBat) downloadText('desfazer.bat', state.generated.undoBat);
+      if (state.generated.undoReg) downloadText('desfazer.reg', state.generated.undoReg);
+
+      toast('Downloads iniciados.');
+    }
+
+    function setTheme(mode) {
+      const root = document.documentElement;
+      const isDark = mode === 'dark';
+      root.classList.toggle('dark', isDark);
+      localStorage.setItem('tb_theme', isDark ? 'dark' : 'light');
+      $('#themeIcon').textContent = isDark ? '☀' : '☾';
+    }
+
+    function initTheme() {
+      const saved = localStorage.getItem('tb_theme');
+      if (saved === 'dark' || saved === 'light') return setTheme(saved);
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      setTheme(prefersDark ? 'dark' : 'light');
+    }
+
+    function openHelp() {
+      $('#helpModal').classList.remove('hidden');
+    }
+    function closeHelp() {
+      $('#helpModal').classList.add('hidden');
+    }
+
+    function selectPreset(kind) {
+      state.selected.clear();
+      if (kind === 'safe') {
+        for (const t of tweaks) if (t.level === 'conservador') state.selected.add(t.id);
+      }
+      if (kind === 'common') {
+        const ids = [
+          'restore_point_ps',
+          'temp_cleanup_bat',
+          'integrity_dism_sfc_bat',
+          'flush_dns_bat',
+          'ultimate_power_bat',
+          'menu_show_delay_reg',
+          'show_extensions_reg',
+          'long_paths_reg'
+        ];
+        ids.forEach(id => state.selected.add(id));
+      }
+      if (kind === 'gaming') {
+        const ids = [
+          'restore_point_ps',
+          'ultimate_power_bat',
+          'disable_gamebar_reg',
+          'game_mode_reg',
+          'disable_pointer_precision_reg',
+          'disable_transparency_reg',
+          'system_responsiveness_reg',
+          'disable_power_throttling_reg',
+          'disable_widgets_bat',
+          'gaming_background_kill_bat',
+          'disable_xbox_services_bat',
+          'disable_fso_reg'
+        ];
+        ids.forEach(id => state.selected.add(id));
+      }
+      if (kind === 'all') {
+        for (const t of tweaks) state.selected.add(t.id);
+      }
+      render();
+      generateAll();
+    }
+
+    // Wire
+    initTheme();
+
+    $('#btnTheme').addEventListener('click', () => {
+      const isDark = document.documentElement.classList.contains('dark');
+      setTheme(isDark ? 'light' : 'dark');
+    });
+
+    $('#btnHelp').addEventListener('click', openHelp);
+    $('#btnCloseHelp').addEventListener('click', closeHelp);
+    $('#helpModal').addEventListener('click', (e) => {
+      if (e.target === $('#helpModal') || e.target === $('#helpModal').firstElementChild) closeHelp();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeHelp();
+      if (e.key === '/' && document.activeElement?.tagName !== 'INPUT' && document.activeElement?.tagName !== 'TEXTAREA') {
+        e.preventDefault();
+        $('#search').focus();
+      }
+      if ((e.key === 'g' || e.key === 'G') && !e.metaKey && !e.ctrlKey) {
+        if (document.activeElement?.tagName === 'INPUT') return;
+        generateAll();
+      }
+      if ((e.key === 'd' || e.key === 'D') && !e.metaKey && !e.ctrlKey) {
+        if (document.activeElement?.tagName === 'INPUT') return;
+        downloadAll();
+      }
+    });
+
+    $('#btnReset').addEventListener('click', () => {
+      state.selected.clear();
+      $('#search').value = '';
+      $('#filterLevel').value = 'all';
+      $('#filterType').value = 'all';
+      render();
+      generateAll();
+      toast('Seleção limpa.');
+    });
+
+    $('#btnClearSearch').addEventListener('click', () => {
+      $('#search').value = '';
+      render();
+      $('#search').focus();
+    });
+
+    $('#search').addEventListener('input', render);
+    $('#filterLevel').addEventListener('change', render);
+    $('#filterType').addEventListener('change', render);
+
+    $('#btnSelectSafe').addEventListener('click', () => selectPreset('safe'));
+    $('#btnSelectCommon').addEventListener('click', () => selectPreset('common'));
+    $('#btnSelectGaming').addEventListener('click', () => selectPreset('gaming'));
+    $('#btnSelectAll').addEventListener('click', () => selectPreset('all'));
+
+    $('#btnGenerate').addEventListener('click', generateAll);
+    $('#btnGenerate2').addEventListener('click', generateAll);
+    $('#btnDownload').addEventListener('click', downloadAll);
+    $('#btnDownload2').addEventListener('click', downloadAll);
+
+    // Copy + per-file download buttons
+    document.addEventListener('click', async (e) => {
+      const btn = e.target.closest('[data-copy], [data-download]');
+      if (!btn) return;
+
+      if (!state.generated.bat && !state.generated.reg && !state.generated.ps) generateAll();
+
+      const copyKey = btn.getAttribute('data-copy');
+      const downloadKey = btn.getAttribute('data-download');
+
+      const map = {
+        bat: { name: 'otimizacao.bat', text: () => state.generated.bat },
+        reg: { name: 'tweaks.reg', text: () => state.generated.reg },
+        ps: { name: 'otimizacao.ps1', text: () => state.generated.ps },
+        undoBat: { name: 'desfazer.bat', text: () => state.generated.undoBat },
+        undoReg: { name: 'desfazer.reg', text: () => state.generated.undoReg },
+      };
+
+      if (copyKey) {
+        const content = map[copyKey]?.text?.() || '';
+        if (!content) return toast('Nada para copiar.');
+        try {
+          await navigator.clipboard.writeText(content);
+          toast('Copiado para a área de transferência.');
+        } catch {
+          toast('Não foi possível copiar (permissão do navegador).');
+        }
+      }
+
+      if (downloadKey) {
+        const item = map[downloadKey];
+        const content = item?.text?.() || '';
+        if (!content) return toast('Nada para baixar.');
+        downloadText(item.name, content);
+        toast(`Baixando ${item.name}...`);
+      }
+    });
+
+    $('#btnCopyDiag').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText($('#diag').textContent);
+        toast('Diagnóstico copiado.');
+      } catch {
+        toast('Não foi possível copiar.');
+      }
+    });
+
+    // Initial selection preset: gaming
+    selectPreset('gaming');
+    render();
+    generateAll();
+  </script>
+</body>
+</html>
